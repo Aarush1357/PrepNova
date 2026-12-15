@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 
 import Agent from "@/components/Agent";
+import GenerateInterviewForm from "@/components/GenerateInterviewForm";
 import { getCurrentUser } from "@/lib/actions/auth.action";
 
 const Page = async () => {
@@ -28,6 +29,8 @@ const Page = async () => {
         userId={user?.id}
         type="generate"
       />
+
+      <GenerateInterviewForm userId={user?.id} />
     </>
   );
 };
