@@ -12,8 +12,6 @@ services:
         sync: false
       - key: NEXT_PUBLIC_VAPI_WEB_TOKEN
         sync: false
-      - key: NEXT_PUBLIC_VAPI_WORKFLOW_ID
-        sync: false
       - key: NEXT_PUBLIC_FIREBASE_API_KEY
         sync: false
       - key: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN

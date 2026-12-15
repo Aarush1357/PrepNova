@@ -155,6 +155,90 @@ End the conversation on a polite and positive note.
   },
 };
 
+/**
+ * Voice assistant that collects interview preferences and calls the
+ * PrepNova API to generate (and, when signed in, save) the interview.
+ * Defined inline as a transient assistant because Vapi retired
+ * Workflows in August 2026; no dashboard workflow is needed.
+ */
+export const interviewGenerator = (origin: string): CreateAssistantDTO => ({
+  name: "Interview Generator",
+  firstMessage:
+    "Hello {{username}}! Let's create your mock interview. What role would you like to practice for?",
+  transcriber: {
+    provider: "deepgram",
+    model: "nova-2",
+    language: "en",
+  },
+  voice: {
+    provider: "11labs",
+    voiceId: "sarah",
+    stability: 0.4,
+    similarityBoost: 0.8,
+    speed: 0.9,
+    style: 0.5,
+    useSpeakerBoost: true,
+  },
+  model: {
+    provider: "openai",
+    model: "gpt-4",
+    messages: [
+      {
+        role: "system",
+        content: `You are a friendly assistant helping {{username}} set up a mock job interview.
+
+Collect these details one at a time, in this order:
+1. The job role (for example, Frontend Developer)
+2. The experience level (for example, junior, mid-level, or senior)
+3. The tech stack, as a comma-separated list (for example, React, TypeScript)
+4. The interview type: technical, behavioral, or mixed
+5. How many questions they want (a number between 3 and 10)
+
+Once you have all five, briefly confirm the details, then call the generateInterview tool exactly once with those values. Always include userid with the exact value "{{userid}}".
+
+After the tool succeeds, tell the user their interview is ready and they can find it on their dashboard, then politely end the conversation. If the tool fails, apologise and ask them to try again later.
+
+Keep every response short and natural. This is a voice conversation, so do not use lists, markdown, or special characters.`,
+      },
+    ],
+    tools: [
+      {
+        type: "apiRequest",
+        name: "generateInterview",
+        description:
+          "Generate a mock interview with questions based on the collected role, level, tech stack, type, and question count. Call only after collecting and confirming all details.",
+        method: "POST",
+        url: `${origin}/api/vapi/generate`,
+        timeoutSeconds: 60,
+        body: {
+          type: "object",
+          properties: {
+            type: {
+              type: "string",
+              description: "Interview type: technical, behavioral, or mixed",
+            },
+            role: { type: "string", description: "The job role" },
+            level: { type: "string", description: "Experience level" },
+            techstack: {
+              type: "string",
+              description: "Comma-separated tech stack",
+            },
+            amount: {
+              type: "number",
+              description: "Number of questions to generate",
+            },
+            userid: {
+              type: "string",
+              description: "The signed-in user id, exactly as provided",
+            },
+          },
+          required: ["type", "role", "level", "techstack", "amount", "userid"],
+        },
+      },
+    ],
+  },
+});
+
 export const feedbackSchema = z.object({
   totalScore: z.number(),
   categoryScores: z.tuple([

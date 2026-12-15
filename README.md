@@ -28,7 +28,7 @@ AI-powered interview preparation platform. Practice mock interviews with a voice
 
 - Node.js 18+ and npm
 - A [Google AI Studio](https://aistudio.google.com) API key (Gemini)
-- A [Vapi](https://vapi.ai) account with a web token and a workflow for interview generation
+- A [Vapi](https://vapi.ai) account with a public web token (the interview-generation assistant is defined in code; no dashboard workflow is needed)
 
 ### Setup
 
@@ -78,7 +78,6 @@ Copy [.env.example](.env.example) to `.env.local` and fill in:
 | --- | --- | --- |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Yes | Gemini API key used server-side to generate interview questions and feedback |
 | `NEXT_PUBLIC_VAPI_WEB_TOKEN` | Yes | Vapi public web token used by the browser voice client |
-| `NEXT_PUBLIC_VAPI_WORKFLOW_ID` | Yes | Vapi workflow ID used when generating a new interview by voice |
 | `OPENAI_API_KEY` | No | Only referenced by the legacy code in `pages/server.js`; not needed for the Next.js app |
 | `NEXT_PUBLIC_FIREBASE_*` (6 vars) | For auth | Firebase web app config used by the browser sign-in/up pages |
 | `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | For auth | Firebase Admin service-account credentials (server-side secret) used for session cookies and Firestore reads/writes |
@@ -125,7 +124,7 @@ PrepNova/
 
 ## Deployment
 
-The repo includes a [Render](https://render.com) blueprint (`render.yaml`): `npm install && npm run build`, then `npm start`. Set `GOOGLE_GENERATIVE_AI_API_KEY`, `NEXT_PUBLIC_VAPI_WEB_TOKEN`, and `NEXT_PUBLIC_VAPI_WORKFLOW_ID` in the Render dashboard (they are declared with `sync: false` so Render prompts for them).
+The repo includes a [Render](https://render.com) blueprint (`render.yaml`): `npm install && npm run build`, then `npm start`. Set `GOOGLE_GENERATIVE_AI_API_KEY` and `NEXT_PUBLIC_VAPI_WEB_TOKEN` in the Render dashboard (they are declared with `sync: false` so Render prompts for them).
 
 ## Current Status / Known Limitations
 

@@ -13,8 +13,9 @@ const google = createGoogleGenerativeAI({
 const model = google("gemini-3.5-flash-lite");
 
 /**
- * Called by the Vapi workflow when a user generates an interview by
- * voice. The workflow passes the signed-in user's id as `userid`
+ * Called by the Vapi interview-generator assistant (defined in
+ * constants/index.ts) when a user generates an interview by voice.
+ * The assistant passes the signed-in user's id as `userid`
  * (set from the Agent component's variableValues), which lets the
  * generated interview be saved to Firestore under that user.
  */
