@@ -14,9 +14,9 @@ const Page = async () => {
       <h3>Interview generation</h3>
 
       {!user && (
-        <p className="text-sm text-light-100">
+        <p className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm text-yellow-100">
           You are not signed in, so this interview will not be saved.{" "}
-          <Link href="/sign-in" className="font-semibold text-primary-200">
+          <Link href="/sign-in" className="font-bold text-white underline underline-offset-2">
             Sign in
           </Link>{" "}
           to save it to your dashboard.

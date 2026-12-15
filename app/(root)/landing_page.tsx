@@ -11,6 +11,7 @@ const FEATURES = [
     title: "AI Mock Interviews",
     desc: "Simulate real interviews with an adaptive AI interviewer that adjusts to your skill level and role.",
     btn: "Start Mock",
+    href: "/interview",
     color: "#6C63FF",
   },
   {
@@ -18,6 +19,7 @@ const FEATURES = [
     title: "Aptitude & Reasoning",
     desc: "Master quantitative aptitude, logical reasoning and verbal ability with 2000+ curated questions.",
     btn: "Practice Now",
+    href: "/logical_reasoning",
     color: "#FF6584",
   },
   {
@@ -25,6 +27,7 @@ const FEATURES = [
     title: "Technical Interviews",
     desc: "Solve DSA problems, system design challenges, and domain-specific questions with live hints.",
     btn: "Start Technical",
+    href: "/code",
     color: "#43D9AD",
   },
   {
@@ -32,6 +35,7 @@ const FEATURES = [
     title: "Previous Year Papers",
     desc: "Access company-wise and exam-wise previous year questions with detailed solutions.",
     btn: "Explore Papers",
+    href: "/home",
     color: "#F59E0B",
   },
   {
@@ -39,6 +43,7 @@ const FEATURES = [
     title: "Performance Analytics",
     desc: "Track your progress with detailed reports, weak area identification, and improvement trends.",
     btn: "View Analytics",
+    href: "/home",
     color: "#3B82F6",
   },
   {
@@ -46,6 +51,7 @@ const FEATURES = [
     title: "Personalized Roadmap",
     desc: "Get a custom study plan based on your target company, role, and current skill assessment.",
     btn: "Get Roadmap",
+    href: "/home",
     color: "#EC4899",
   },
 ];
@@ -198,7 +204,7 @@ function AnimatedCounter({ target }: { target: string; suffix?: string }) {
     return () => observer.disconnect();
   }, [target]);
 
-  const display = target.includes("K") ? `${Math.floor(count / 1000)}K+` :
+  const display = target.includes("K") ? `${count}K+` :
     target.includes("%") ? `${count}%` : `${count}+`;
 
   return <span ref={ref}>{display}</span>;
@@ -334,7 +340,7 @@ export default function PrepNOVA() {
     },
     heroSub: {
       fontSize: 18,
-      color: "#7D8BA6",
+      color: "#A7B2C8",
       maxWidth: 560,
       lineHeight: 1.7,
       marginBottom: 40,
@@ -396,7 +402,7 @@ export default function PrepNOVA() {
     },
     statLabel: {
       fontSize: 13,
-      color: "#5A6478",
+      color: "#8A94AC",
       fontWeight: 500,
       marginTop: 4,
     },
@@ -425,7 +431,7 @@ export default function PrepNOVA() {
     },
     sectionSub: {
       fontSize: 16,
-      color: "#5A6478",
+      color: "#8A94AC",
       maxWidth: 480,
       lineHeight: 1.7,
     },
@@ -467,7 +473,7 @@ export default function PrepNOVA() {
     },
     featDesc: {
       fontSize: 14,
-      color: "#5A6478",
+      color: "#8A94AC",
       lineHeight: 1.7,
       marginBottom: 24,
     },
@@ -527,7 +533,7 @@ export default function PrepNOVA() {
     },
     stepDesc: {
       fontSize: 14,
-      color: "#5A6478",
+      color: "#8A94AC",
       lineHeight: 1.7,
     },
 
@@ -573,12 +579,12 @@ export default function PrepNOVA() {
     },
     testRole: {
       fontSize: 12,
-      color: "#5A6478",
+      color: "#8A94AC",
       marginTop: 2,
     },
     testText: {
       fontSize: 14,
-      color: "#7D8BA6",
+      color: "#A7B2C8",
       lineHeight: 1.75,
     },
 
@@ -591,6 +597,8 @@ export default function PrepNOVA() {
     marginTop: 56,
 },
     pricCard: (highlight: boolean) => ({
+      display: "flex",
+      flexDirection: "column",
       background: highlight
         ? `linear-gradient(160deg, rgba(108,99,255,0.15) 0%, rgba(67,217,173,0.08) 100%)`
         : "rgba(13,16,30,0.7)",
@@ -616,7 +624,7 @@ export default function PrepNOVA() {
     pricName: {
       fontSize: 14,
       fontWeight: 700,
-      color: "#5A6478",
+      color: "#8A94AC",
       letterSpacing: "1px",
       textTransform: "uppercase",
       marginBottom: 12,
@@ -629,7 +637,7 @@ export default function PrepNOVA() {
     },
     pricPer: {
       fontSize: 15,
-      color: "#5A6478",
+      color: "#8A94AC",
       fontWeight: 400,
     },
     pricFeatures: {
@@ -661,6 +669,7 @@ export default function PrepNOVA() {
       flexShrink: 0,
     }),
     pricBtn: (highlight: boolean) => ({
+      marginTop: "auto",
       width: "100%",
       background: highlight ? "linear-gradient(135deg, #6C63FF, #43D9AD)" : "rgba(255,255,255,0.06)",
       color: highlight ? "#fff" : "#9BA3B8",
@@ -725,6 +734,7 @@ export default function PrepNOVA() {
         ::-webkit-scrollbar-track { background: #080B14; }
         ::-webkit-scrollbar-thumb { background: rgba(108,99,255,0.3); border-radius: 3px; }
         .hero-btn-primary:hover { transform: translateY(-2px) !important; box-shadow: 0 0 50px rgba(108,99,255,0.55) !important; }
+        @media (max-width: 820px) { .landing-nav-links { display: none !important; } }
       `}</style>
 
       {/* NAV */}
@@ -733,7 +743,7 @@ export default function PrepNOVA() {
           <span style={styles.logoBadge}>PN</span>
           PrepNOVA
         </div>
-        <ul style={styles.navLinks}>
+        <ul className="landing-nav-links" style={styles.navLinks}>
           {NAV_LINKS.map((l) => (
             <li key={l}>
               <a
@@ -745,7 +755,10 @@ export default function PrepNOVA() {
             </li>
           ))}
         </ul>
-        <button style={styles.navCta} onClick={() => router.push("/home")}>Get Started Free →</button>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <button style={{ background: "none", border: "none", color: "#C6CEE2", fontSize: 14, fontWeight: 600, cursor: "pointer" }} onClick={() => router.push("/sign-in")}>Sign in</button>
+          <button style={styles.navCta} onClick={() => router.push("/home")}>Get Started Free →</button>
+        </div>
       </nav>
 
       {/* HERO */}
@@ -766,8 +779,8 @@ export default function PrepNOVA() {
           <button className="hero-btn-primary" style={styles.btnPrimary} onClick={() => router.push("/home")}>
             🚀 Start Practicing Free
           </button>
-          <button style={styles.btnOutline}>
-            ▶ Watch Demo
+          <button style={styles.btnOutline} onClick={() => router.push("/interview")}>
+            ▶ Try a Mock Interview
           </button>
         </div>
         <div style={styles.heroCard}>
@@ -798,7 +811,7 @@ export default function PrepNOVA() {
               <div style={styles.featIcon(f.color)}>{f.icon}</div>
               <div style={styles.featTitle}>{f.title}</div>
               <div style={styles.featDesc}>{f.desc}</div>
-              <span style={styles.featBtn(f.color)}>{f.btn} →</span>
+              <button style={{ ...styles.featBtn(f.color), background: "none", border: "none", cursor: "pointer", padding: 0 }} onClick={() => router.push(f.href ?? "/home")}>{f.btn} →</button>
             </div>
           ))}
         </div>
@@ -889,7 +902,7 @@ export default function PrepNOVA() {
                     </li>
                   ))}
                 </ul>
-                <button style={styles.pricBtn(p.highlight, p.color)}>{p.cta}</button>
+                <button style={styles.pricBtn(p.highlight, p.color)} onClick={() => router.push("/sign-up")}>{p.cta}</button>
               </div>
             ))}
           </div>
@@ -912,8 +925,8 @@ export default function PrepNOVA() {
               <button style={{ ...styles.btnPrimary, fontSize: 16, padding: "16px 40px" }} onClick={() => router.push("/home")}>
                 Start Free Today →
               </button>
-              <button style={{ ...styles.btnOutline, fontSize: 16, padding: "16px 40px" }}>
-                Talk to Us
+              <button style={{ ...styles.btnOutline, fontSize: 16, padding: "16px 40px" }} onClick={() => router.push("/sign-in")}>
+                Sign In
               </button>
             </div>
           </div>
@@ -927,12 +940,12 @@ export default function PrepNOVA() {
           PrepNOVA
         </div>
         <div style={styles.footerText}>
-          © 2025 PrepNOVA. Built to help you succeed.
+          © 2026 PrepNOVA. Built to help you succeed.
         </div>
         <div style={{ display: "flex", gap: 24 }}>
-          {["Privacy", "Terms", "Contact"].map((l) => (
-            <span key={l} style={{ ...styles.footerText, cursor: "pointer", color: "#4A5268" }}>{l}</span>
-          ))}
+          <a href="/home" style={{ ...styles.footerText, color: "#8A94AC", textDecoration: "none" }}>Dashboard</a>
+          <a href="/sign-in" style={{ ...styles.footerText, color: "#8A94AC", textDecoration: "none" }}>Sign in</a>
+          <a href="/sign-up" style={{ ...styles.footerText, color: "#8A94AC", textDecoration: "none" }}>Sign up</a>
         </div>
       </footer>
     </div>

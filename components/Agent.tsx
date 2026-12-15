@@ -468,7 +468,9 @@ const Agent = ({
               ref={videoRef}
               autoPlay
               playsInline
-              className="rounded-full object-cover size-[320px]"
+              muted
+              poster="/user-avatar.png"
+              className="rounded-full object-cover size-[320px] bg-dark-200"
             />
             <h3>{userName}</h3>
           </div>

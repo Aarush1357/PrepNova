@@ -113,9 +113,8 @@ export default function AuthForm({ type }: { type: FormType }) {
 
       {!isFirebaseClientConfigured && (
         <p className="mt-4 rounded-md border border-yellow-500/40 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-200">
-          Authentication is not configured yet. Add the Firebase
-          environment variables from <code>.env.example</code> and restart
-          the server.
+          Sign-in is not available yet. You can still explore PrepNova
+          and practice as a guest.
         </p>
       )}
 
@@ -154,7 +153,7 @@ export default function AuthForm({ type }: { type: FormType }) {
             className={inputClassName}
             type="password"
             autoComplete={isSignUp ? "new-password" : "current-password"}
-            placeholder="••••••••"
+            placeholder="Your password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
@@ -162,7 +161,7 @@ export default function AuthForm({ type }: { type: FormType }) {
           />
         </label>
 
-        <Button type="submit" disabled={submitting} className="btn-primary">
+        <Button type="submit" disabled={submitting} className="btn-primary w-full justify-center">
           {submitting
             ? "Please wait…"
             : isSignUp

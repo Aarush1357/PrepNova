@@ -20,7 +20,7 @@ export default function CodeQuestions() {
           className={`px-4 py-2 rounded-md transition-colors ${
             selectedDifficulty === "all"
               ? "bg-gray-800 text-white"
-              : "bg-black-100 hover:bg-gray-800"
+              : "border border-white/20 bg-transparent text-light-100 hover:bg-white/10"
           }`}
         >
           All
@@ -30,7 +30,7 @@ export default function CodeQuestions() {
           className={`px-4 py-2 rounded-md transition-colors ${
             selectedDifficulty === "easy"
               ? "bg-green-500 text-white"
-              : "bg-black-100 hover:bg-gray-800"
+              : "border border-white/20 bg-transparent text-light-100 hover:bg-white/10"
           }`}
         >
           Easy
@@ -39,8 +39,8 @@ export default function CodeQuestions() {
           onClick={() => setSelectedDifficulty("medium")}
           className={`px-4 py-2 rounded-md transition-colors ${
             selectedDifficulty === "medium"
-              ? "bg-yellow-500 text-white"
-              : "bg-black-100 hover:bg-gray-800"
+              ? "bg-yellow-400 text-black"
+              : "border border-white/20 bg-transparent text-light-100 hover:bg-white/10"
           }`}
         >
           Medium
@@ -50,13 +50,21 @@ export default function CodeQuestions() {
           className={`px-4 py-2 rounded-md transition-colors ${
             selectedDifficulty === "hard"
               ? "bg-red-500 text-white"
-              : "bg-black-100 hover:bg-gray-800"
+              : "border border-white/20 bg-transparent text-light-100 hover:bg-white/10"
           }`}
         >
           Hard
         </button>
       </div>
 
+      {filteredQuestions.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
+          <p className="text-light-100 mb-4">No {selectedDifficulty} coding challenges yet.</p>
+          <button onClick={() => setSelectedDifficulty("all")} className="rounded-md bg-primary-200 px-4 py-2 font-semibold text-black">
+            View all challenges
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filteredQuestions.map((question) => (
           <Link
@@ -92,6 +100,7 @@ export default function CodeQuestions() {
           </Link>
         ))}
       </div>
+      )}
     </div>
   );
 }

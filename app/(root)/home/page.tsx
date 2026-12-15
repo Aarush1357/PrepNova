@@ -20,9 +20,9 @@ type PracticeCardProps = {
 
 function PracticeCard({ title, description, buttonText, href }: PracticeCardProps) {
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 max-w-88">
-      <h3 className="text-blue-600 font-semibold mb-2">{title}</h3>
-      <p className="mb-3 text-gray-800 text-sm">{description}</p>
+    <div className="rounded-2xl border border-white/10 bg-dark-200 p-6 w-full">
+      <h3 className="text-primary-200 font-semibold mb-2">{title}</h3>
+      <p className="mb-3 text-light-100 text-sm">{description}</p>
       <Link href={href}>
         <Button className="btn-primary text-sm">{buttonText}</Button>
       </Link>
@@ -59,8 +59,8 @@ export default async function HomePage() {
 
       <section className="mt-10 px-6">
         <h2 className="text-2xl font-bold mb-6">Explore More</h2>
-        <div className="flex flex-wrap gap-6">
-          <PracticeCard title="Logical Reasoning Prep" description="Practice common logical reasoning questions and improve your critical thinking." buttonText="Start Behavioral" href="/logical_reasoning" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+          <PracticeCard title="Logical Reasoning Prep" description="Practice common logical reasoning questions and improve your critical thinking." buttonText="Start Reasoning" href="/logical_reasoning" />
           <PracticeCard title="Technical Interview" description="Solve coding problems and technical questions." buttonText="Start Technical" href="/code" />
           <PracticeCard title="Mock Interviews" description="Simulate real interviews with AI-powered feedback." buttonText="Start Mock Interview" href="/interview" />
           <PracticeCard title="Last Year Questions" description="Prepare yourself with previous year questions." buttonText="Start questions" href="/" />
@@ -84,11 +84,16 @@ export default async function HomePage() {
               />
             ))
           ) : (
-            <p>
-              {user
-                ? "You haven't taken any interviews yet."
-                : "Sign in to see your saved interviews here."}
-            </p>
+            <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center">
+              <p className="text-light-100 mb-4">
+                {user
+                  ? "You haven't taken any interviews yet."
+                  : "Sign in to see your saved interviews here."}
+              </p>
+              <Link href={user ? "/interview" : "/sign-in"}>
+                <Button className="btn-primary">{user ? "Generate your first interview" : "Sign in"}</Button>
+              </Link>
+            </div>
           )}
         </div>
       </section>
@@ -110,7 +115,7 @@ export default async function HomePage() {
               />
             ))
           ) : (
-            <p>There are no interviews available.</p>
+            <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-light-100">No interviews from other users yet. Generate one above to get started.</div>
           )}
         </div>
       </section>
