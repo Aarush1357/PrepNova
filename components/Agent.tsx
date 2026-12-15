@@ -404,10 +404,16 @@ const Agent = ({
 
     const onSpeechStart = () => setIsSpeaking(true);
     const onSpeechEnd = () => setIsSpeaking(false);
-    const onError = (error: Error) => {
+    const onError = (error: unknown) => {
       console.error("Error:", error);
       setCallStatus(CallStatus.INACTIVE);
-      setCallError(error?.message ?? "The voice call hit an error.");
+      const detail =
+        error instanceof Error && error.message
+          ? error.message
+          : typeof error === "object" && error !== null
+            ? JSON.stringify(error).slice(0, 400)
+            : String(error);
+      setCallError(`Voice call error: ${detail}`);
       toast.error("The voice call hit an error. Please try again.");
     };
 
