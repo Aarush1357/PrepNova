@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
@@ -33,7 +32,7 @@ interface InterviewSummary {
 
 interface AgentProps {
   userName: string;
-  userId: string;
+  userId?: string;
   interviewId?: string;
   feedbackId?: string;
   type: "generate" | "interview";
@@ -156,12 +155,9 @@ const updateRelevanceScore = (answer: string, question: string, currentScore: nu
 const Agent = ({
   userName,
   userId,
-  interviewId,
-  feedbackId,
   type,
   questions,
 }: AgentProps) => {
-  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const avatarVideoRef = useRef<HTMLVideoElement>(null);
 
@@ -309,7 +305,7 @@ const Agent = ({
     } finally {
       setIsGeneratingFeedback(false);
     }
-  }, [generateDetailedFeedback, type, userId]);
+  }, [generateDetailedFeedback, type, userId, messages]);
 
   // Handle call controls
   const handleCall = async () => {
@@ -358,7 +354,7 @@ const Agent = ({
     const onCallStart = () => setCallStatus(CallStatus.ACTIVE);
     const onCallEnd = () => setCallStatus(CallStatus.FINISHED);
 
-    const onMessage = (message: any) => {
+    const onMessage = (message: { type: string; transcriptType?: string; role: "system" | "assistant" | "user"; transcript: string }) => {
       if (message.type === "transcript" && message.transcriptType === "final") {
         const newMessage = {
           role: message.role,

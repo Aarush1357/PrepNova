@@ -31,11 +31,11 @@ const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 ];
 
 export default function CodeEditor({ questionData }: CodeEditorProps) {
-  const editorRef = useRef<any>(null);
+  const editorRef = useRef<{ getValue: () => string; setValue: (value: string) => void } | null>(null);
   const [language, setLanguage] = useState<LanguageInfo>(SUPPORTED_LANGUAGES[0]);
   const [theme, setTheme] = useState<'vs-dark' | 'light'>('vs-dark');
 
-  const handleEditorDidMount = (editor: any) => {
+  const handleEditorDidMount = (editor: { getValue: () => string; setValue: (value: string) => void }) => {
     editorRef.current = editor;
     // Set initial value based on selected language
     const starterCode = questionData.starterCode[language.id] || '// Start coding here';

@@ -7,7 +7,7 @@ const google = createGoogleGenerativeAI({
 });
 
 // 2. Select model
-const model = google("gemini-2.0-flash-001") as any;
+const model = google("gemini-2.0-flash-001");
 
 
 import { getRandomInterviewCover } from "@/lib/utils";

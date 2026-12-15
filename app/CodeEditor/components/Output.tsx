@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Timer, RefreshCw, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { ExecutionResult } from "../api";
 
 interface OutputSection {
   type: 'compilation' | 'runtime' | 'error' | 'status';
@@ -12,9 +13,9 @@ interface OutputSection {
 }
 
 interface OutputProps {
-  editorRef: { current: any };
+  editorRef: { current: { getValue: () => string } | null };
   language: string;
-  executeCode: (language: string, code: string) => Promise<any>;
+  executeCode: (language: string, code: string) => Promise<ExecutionResult>;
 }
 
 export function Output({ editorRef, language, executeCode }: OutputProps) {
@@ -32,7 +33,7 @@ export function Output({ editorRef, language, executeCode }: OutputProps) {
     try {
       await navigator.clipboard.writeText(text);
       toast.success("Output copied to clipboard");
-    } catch (err) {
+    } catch {
       toast.error("Failed to copy output");
     }
   };
@@ -236,7 +237,7 @@ export function Output({ editorRef, language, executeCode }: OutputProps) {
             ? output.map((section, i) => renderOutputSection(section, i))
             : (
               <div className="text-gray-500 italic">
-                Click "Run Code" or press F5 to see the output here
+                Click &quot;Run Code&quot; or press F5 to see the output here
               </div>
             )}
         </div>

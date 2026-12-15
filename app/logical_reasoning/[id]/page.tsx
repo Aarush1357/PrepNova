@@ -13,7 +13,6 @@ export default function QuestionPage() {
   const questionId = params?.id;
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
 
   const question = logicalQuestions.find((q) => q.id === questionId);
 
@@ -34,7 +33,6 @@ export default function QuestionPage() {
     }
 
     const correct = selectedAnswer === question.correctAnswer;
-    setIsCorrect(correct);
     setShowExplanation(true);
 
     if (correct) {

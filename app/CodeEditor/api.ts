@@ -2,7 +2,12 @@ import axios from 'axios';
 
 const PISTON_API_URL = 'https://emkc.org/api/v2/piston/execute';
 
-export const executeCode = async (language: string, code: string) => {
+export interface ExecutionResult {
+  compile?: { stdout?: string; stderr?: string; code?: number };
+  run?: { stdout?: string; stderr?: string; code?: number };
+}
+
+export const executeCode = async (language: string, code: string): Promise<ExecutionResult> => {
   try {
     const response = await axios.post(PISTON_API_URL, {
       language,
@@ -16,9 +21,12 @@ export const executeCode = async (language: string, code: string) => {
     });
 
     return response.data;
-  } catch (error: any) {
+  } catch (error) {
     console.error('Code execution error:', error);
-    throw new Error(error.response?.data?.message || 'Failed to execute code');
+    const message = axios.isAxiosError(error)
+      ? error.response?.data?.message
+      : undefined;
+    throw new Error(message || 'Failed to execute code');
   }
 };
 

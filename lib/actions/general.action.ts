@@ -10,11 +10,11 @@ const google = createGoogleGenerativeAI({
 });
 
 // 2. Select the model
-const model = google("gemini-2.0-flash-001") as any;
+const model = google("gemini-2.0-flash-001");
 
-interface Feedback {
+interface GeneratedFeedback {
   totalScore: number;
-  categoryScores: Record<string, number>;
+  categoryScores: Array<{ name: string; score: number; comment: string }>;
   strengths: string[];
   areasForImprovement: string[];
   finalAssessment: string;
@@ -24,7 +24,9 @@ interface CreateFeedbackParams {
   transcript: { role: string; content: string }[];
 }
 
-export async function createFeedback(params: CreateFeedbackParams) {
+export async function createFeedback(
+  params: CreateFeedbackParams
+): Promise<{ success: boolean; feedback?: GeneratedFeedback }> {
   const { transcript } = params;
 
   try {
@@ -61,4 +63,25 @@ export async function createFeedback(params: CreateFeedbackParams) {
     console.error("Error generating feedback:", error);
     return { success: false };
   }
+}
+
+/**
+ * Interview/feedback persistence is not wired up yet (the Firestore
+ * reads were never implemented), so these return null for now.
+ * Callers already handle null: interview pages redirect home and
+ * cards render without feedback. Implement these against Firestore
+ * (or another database) to enable saved interviews and feedback.
+ */
+export async function getInterviewById(
+  id: string
+): Promise<Interview | null> {
+  void id;
+  return null;
+}
+
+export async function getFeedbackByInterviewId(
+  params: GetFeedbackByInterviewIdParams
+): Promise<Feedback | null> {
+  void params;
+  return null;
 }

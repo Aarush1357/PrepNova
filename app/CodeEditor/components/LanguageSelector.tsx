@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Language {
-  id: string;
+  id: "python" | "javascript" | "java" | "cpp";
   name: string;
   version: string;
 }

@@ -165,7 +165,7 @@ const PRICING = [
   },
 ];
 
-function StarRating({ rating }) {
+function StarRating({ rating }: { rating: number }) {
   return (
     <div style={{ display: "flex", gap: 2 }}>
       {[1, 2, 3, 4, 5].map((s) => (
@@ -175,9 +175,9 @@ function StarRating({ rating }) {
   );
 }
 
-function AnimatedCounter({ target, suffix = "" }) {
+function AnimatedCounter({ target }: { target: string; suffix?: string }) {
   const [count, setCount] = useState(0);
-  const ref = useRef(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -206,10 +206,10 @@ function AnimatedCounter({ target, suffix = "" }) {
 
 export default function PrepNOVA() {
   const router = useRouter();
-  const [activeNav, setActiveNav] = useState(null);
+  const [activeNav, setActiveNav] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [hoveredCard, setHoveredCard] = useState(null);
-  const [hoveredTest, setHoveredTest] = useState(null);
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [hoveredTest, setHoveredTest] = useState<number | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -217,7 +217,10 @@ export default function PrepNOVA() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const styles = {
+  // Legacy inline-style object (plain objects + style functions).
+  // Typed loosely until this page is migrated to Tailwind classes.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const styles: Record<string, any> = {
     root: {
       fontFamily: "'DM Sans', 'Segoe UI', sans-serif",
       background: "#080B14",
@@ -434,7 +437,7 @@ export default function PrepNOVA() {
       gap: 20,
       marginTop: 56,
     },
-    featCard: (color, hovered) => ({
+    featCard: (color: string, hovered: boolean) => ({
       background: hovered ? "rgba(26,29,46,0.95)" : "rgba(13,16,30,0.7)",
       border: `1px solid ${hovered ? color + "55" : "rgba(255,255,255,0.06)"}`,
       borderRadius: 20,
@@ -444,7 +447,7 @@ export default function PrepNOVA() {
       transform: hovered ? "translateY(-4px)" : "none",
       boxShadow: hovered ? `0 20px 60px ${color}20` : "none",
     }),
-    featIcon: (color) => ({
+    featIcon: (color: string) => ({
       width: 52,
       height: 52,
       borderRadius: 14,
@@ -468,7 +471,7 @@ export default function PrepNOVA() {
       lineHeight: 1.7,
       marginBottom: 24,
     },
-    featBtn: (color) => ({
+    featBtn: (color: string) => ({
       display: "inline-block",
       background: color + "18",
       color: color,
@@ -535,7 +538,7 @@ export default function PrepNOVA() {
       gap: 20,
       marginTop: 56,
     },
-    testCard: (hovered) => ({
+    testCard: (hovered: boolean) => ({
       background: hovered ? "rgba(26,29,46,0.98)" : "rgba(13,16,30,0.7)",
       border: `1px solid ${hovered ? "rgba(108,99,255,0.3)" : "rgba(255,255,255,0.06)"}`,
       borderRadius: 20,
@@ -550,7 +553,7 @@ export default function PrepNOVA() {
       gap: 14,
       marginBottom: 18,
     },
-    avatar: (color) => ({
+    avatar: (color: string) => ({
       width: 44,
       height: 44,
       borderRadius: 12,
@@ -587,7 +590,7 @@ export default function PrepNOVA() {
     gap: 20,
     marginTop: 56,
 },
-    pricCard: (highlight, color) => ({
+    pricCard: (highlight: boolean) => ({
       background: highlight
         ? `linear-gradient(160deg, rgba(108,99,255,0.15) 0%, rgba(67,217,173,0.08) 100%)`
         : "rgba(13,16,30,0.7)",
@@ -644,7 +647,7 @@ export default function PrepNOVA() {
       alignItems: "center",
       gap: 10,
     },
-    pricCheck: (color) => ({
+    pricCheck: (color: string) => ({
       width: 20,
       height: 20,
       borderRadius: 6,
@@ -657,7 +660,7 @@ export default function PrepNOVA() {
       color: color,
       flexShrink: 0,
     }),
-    pricBtn: (highlight, color) => ({
+    pricBtn: (highlight: boolean) => ({
       width: "100%",
       background: highlight ? "linear-gradient(135deg, #6C63FF, #43D9AD)" : "rgba(255,255,255,0.06)",
       color: highlight ? "#fff" : "#9BA3B8",
@@ -857,7 +860,7 @@ export default function PrepNOVA() {
                 </div>
                 <StarRating rating={t.rating} />
               </div>
-              <p style={styles.testText}>"{t.text}"</p>
+              <p style={styles.testText}>&quot;{t.text}&quot;</p>
             </div>
           ))}
         </div>
@@ -868,7 +871,7 @@ export default function PrepNOVA() {
         <div style={styles.howInner}>
           <span style={styles.sectionTag}>Pricing</span>
           <h2 style={styles.sectionTitle}>Simple, <span style={styles.heroGrad}>Transparent</span> Pricing</h2>
-          <p style={styles.sectionSub}>No hidden charges. Start free, upgrade when you're ready.</p>
+          <p style={styles.sectionSub}>No hidden charges. Start free, upgrade when you&apos;re ready.</p>
           <div style={styles.pricGrid}>
             {PRICING.map((p) => (
               <div key={p.name} style={styles.pricCard(p.highlight, p.color)}>
