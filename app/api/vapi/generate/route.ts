@@ -10,7 +10,7 @@ const google = createGoogleGenerativeAI({
 });
 
 // 2. Select model
-const model = google("gemini-2.0-flash-001");
+const model = google("gemini-3.8-flash");
 
 /**
  * Called by the Vapi workflow when a user generates an interview by

@@ -11,7 +11,7 @@ const google = createGoogleGenerativeAI({
 });
 
 // 2. Select the model
-const model = google("gemini-2.0-flash-001");
+const model = google("gemini-3.8-flash");
 
 interface GeneratedFeedback {
   totalScore: number;
