@@ -1,5 +1,10 @@
 # PrepNova
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-prepnova--psi.vercel.app-22c55e?style=for-the-badge)](https://prepnova-psi.vercel.app)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google%20Gemini-AI-8e75b2?style=flat-square&logo=googlegemini&logoColor=white)
+
 AI-powered interview preparation platform. Practice mock interviews with a voice AI interviewer, get structured feedback on your answers, solve coding problems in a built-in editor, and sharpen your aptitude with logical-reasoning questions.
 
 ## Features
