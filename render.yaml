@@ -8,3 +8,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: NEXT_PUBLIC_VAPI_WEB_TOKEN
+        sync: false
+      - key: NEXT_PUBLIC_VAPI_WORKFLOW_ID
+        sync: false

@@ -1,0 +1,130 @@
+# PrepNova
+
+AI-powered interview preparation platform. Practice mock interviews with a voice AI interviewer, get structured feedback on your answers, solve coding problems in a built-in editor, and sharpen your aptitude with logical-reasoning questions.
+
+## Features
+
+- **AI voice mock interviews** — generate an interview for a role, level, tech stack, and question count, then take it as a real voice conversation powered by [Vapi](https://vapi.ai)
+- **Structured AI feedback** — after an interview, Google Gemini scores the transcript across categories (communication, technical knowledge, problem solving, and more) with strengths and areas for improvement
+- **Coding practice** — Monaco-based code editor with multiple languages (JavaScript, Python, Java, C++), starter code per question, and in-browser execution via the Piston API
+- **Logical reasoning prep** — curated aptitude/reasoning questions with instant answer checking and explanations
+- **Landing + dashboard** — marketing landing page and a home dashboard linking into each practice mode
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 15 (App Router) + React 19 + TypeScript |
+| Styling | Tailwind CSS 4, shadcn/ui-style components (Radix), Lucide icons, Sonner toasts |
+| Voice AI | Vapi Web SDK (`@vapi-ai/web`) |
+| LLM | Google Gemini via Vercel AI SDK (`ai` + `@ai-sdk/google`) |
+| Code editor | Monaco Editor (`@monaco-editor/react`), Piston API for execution |
+| Forms / validation | React Hook Form + Zod |
+| Deployment | Render (`render.yaml`) |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- A [Google AI Studio](https://aistudio.google.com) API key (Gemini)
+- A [Vapi](https://vapi.ai) account with a web token and a workflow for interview generation
+
+### Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Aarush1357/PrepNova.git
+   cd PrepNova
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create your environment file and fill in your keys:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   See [Environment Variables](#environment-variables) below.
+
+4. Run the dev server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Next.js dev server (Turbopack) |
+| `npm run build` | Production build (includes type checking and lint) |
+| `npm start` | Start the production server |
+| `npm run lint` | Run ESLint |
+
+## Environment Variables
+
+Copy [.env.example](.env.example) to `.env.local` and fill in:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Yes | Gemini API key used server-side to generate interview questions and feedback |
+| `NEXT_PUBLIC_VAPI_WEB_TOKEN` | Yes | Vapi public web token used by the browser voice client |
+| `NEXT_PUBLIC_VAPI_WORKFLOW_ID` | Yes | Vapi workflow ID used when generating a new interview by voice |
+| `OPENAI_API_KEY` | No | Only referenced by the legacy code in `pages/server.js`; not needed for the Next.js app |
+
+Never commit a real `.env.local` file or API keys. `.env*` files are git-ignored, with `.env.example` as the only exception.
+
+## Project Structure
+
+```text
+PrepNova/
+├── app/                        # Next.js App Router
+│   ├── (root)/                 # Landing page, home, interview + feedback pages
+│   ├── api/vapi/generate/      # API route: generate interview questions (Gemini)
+│   ├── code/                   # Coding practice routes
+│   ├── CodeEditor/             # Monaco editor, language selector, output panel
+│   └── logical_reasoning/      # Logical reasoning practice routes
+├── components/                 # Agent (voice interview), cards, UI primitives
+├── constants/                  # Interviewer prompt, feedback schema, sample data
+├── lib/
+│   ├── actions/                # Server actions (feedback generation, auth)
+│   ├── vapi.sdk.ts             # Vapi client setup
+│   └── utils.ts                # Shared helpers
+├── public/                     # Images, covers, icons
+├── types/                      # Global TypeScript types
+├── pages/, App.jsx, main.jsx   # Legacy Vite/React-Router app (see note below)
+└── render.yaml                 # Render deployment config
+```
+
+## Routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Landing page |
+| `/home` | Dashboard with practice modes |
+| `/interview` | Generate a new voice mock interview |
+| `/interview/[id]` | Take a saved interview |
+| `/interview/[id]/feedback` | Feedback report for an interview |
+| `/code` | Coding question list |
+| `/code/[id]` | Coding question with editor |
+| `/logical_reasoning` | Logical reasoning question list |
+| `/logical_reasoning/[id]` | Logical reasoning question |
+
+## Deployment
+
+The repo includes a [Render](https://render.com) blueprint (`render.yaml`): `npm install && npm run build`, then `npm start`. Set `GOOGLE_GENERATIVE_AI_API_KEY`, `NEXT_PUBLIC_VAPI_WEB_TOKEN`, and `NEXT_PUBLIC_VAPI_WORKFLOW_ID` in the Render dashboard (they are declared with `sync: false` so Render prompts for them).
+
+## Current Status / Known Limitations
+
+- **Auth and saved interviews are not wired up yet.** `getCurrentUser()` and the interview/feedback data functions in `lib/actions/` are typed stubs returning `null` until Firebase/Firestore (or another backend) is connected, so `/interview/[id]` currently redirects home. Voice interview generation and feedback generation themselves work with valid API keys.
+- **Legacy code:** `pages/`, `App.jsx`, `main.jsx`, and `index.css` are from an earlier Vite + React Router version of the app. They are excluded from the Next.js build via `pageExtensions` in `next.config.ts` and kept for reference; moving them into a `legacy/` folder (or deleting them) is a planned cleanup.
+- There are no automated tests yet.
