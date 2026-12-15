@@ -155,6 +155,8 @@ const updateRelevanceScore = (answer: string, question: string, currentScore: nu
 const Agent = ({
   userName,
   userId,
+  interviewId,
+  feedbackId,
   type,
   questions,
 }: AgentProps) => {
@@ -297,7 +299,7 @@ const Agent = ({
       setQuickFeedback(feedbackContent);
 
       if (type === "interview" && userId && messages.length > 0) {
-        await createFeedback({ transcript: messages });
+        await createFeedback({ interviewId, userId, transcript: messages, feedbackId });
       }
     } catch (error) {
       console.error("Error:", error);
@@ -305,7 +307,7 @@ const Agent = ({
     } finally {
       setIsGeneratingFeedback(false);
     }
-  }, [generateDetailedFeedback, type, userId, messages]);
+  }, [generateDetailedFeedback, type, userId, messages, interviewId, feedbackId]);
 
   // Handle call controls
   const handleCall = async () => {

@@ -80,6 +80,8 @@ Copy [.env.example](.env.example) to `.env.local` and fill in:
 | `NEXT_PUBLIC_VAPI_WEB_TOKEN` | Yes | Vapi public web token used by the browser voice client |
 | `NEXT_PUBLIC_VAPI_WORKFLOW_ID` | Yes | Vapi workflow ID used when generating a new interview by voice |
 | `OPENAI_API_KEY` | No | Only referenced by the legacy code in `pages/server.js`; not needed for the Next.js app |
+| `NEXT_PUBLIC_FIREBASE_*` (6 vars) | For auth | Firebase web app config used by the browser sign-in/up pages |
+| `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | For auth | Firebase Admin service-account credentials (server-side secret) used for session cookies and Firestore reads/writes |
 
 Never commit a real `.env.local` file or API keys. `.env*` files are git-ignored, with `.env.example` as the only exception.
 
@@ -118,6 +120,8 @@ PrepNova/
 | `/code/[id]` | Coding question with editor |
 | `/logical_reasoning` | Logical reasoning question list |
 | `/logical_reasoning/[id]` | Logical reasoning question |
+| `/sign-in` | Sign in |
+| `/sign-up` | Create an account |
 
 ## Deployment
 
@@ -125,6 +129,6 @@ The repo includes a [Render](https://render.com) blueprint (`render.yaml`): `npm
 
 ## Current Status / Known Limitations
 
-- **Auth and saved interviews are not wired up yet.** `getCurrentUser()` and the interview/feedback data functions in `lib/actions/` are typed stubs returning `null` until Firebase/Firestore (or another backend) is connected, so `/interview/[id]` currently redirects home. Voice interview generation and feedback generation themselves work with valid API keys.
+- **Auth and saved interviews need a Firebase project.** Email/password auth (Firebase Auth + httpOnly session cookie), saved interviews, and saved feedback are implemented against Firestore (`users`, `interviews`, `feedback` collections), but they only activate once the `NEXT_PUBLIC_FIREBASE_*` and `FIREBASE_*` variables from `.env.example` are set. Without them the app still runs: sign-in pages show a "not configured" notice and interviews/feedback are generated but not saved. To set up: create a Firebase project, enable Email/Password sign-in, create a Firestore database, register a web app for the public config, and generate a service-account key for the Admin variables.
 - **Legacy code:** `pages/`, `App.jsx`, `main.jsx`, and `index.css` are from an earlier Vite + React Router version of the app. They are excluded from the Next.js build via `pageExtensions` in `next.config.ts` and kept for reference; moving them into a `legacy/` folder (or deleting them) is a planned cleanup.
 - There are no automated tests yet.

@@ -1,6 +1,7 @@
 interface Feedback {
   id: string;
   interviewId: string;
+  userId?: string;
   totalScore: number;
   categoryScores: Array<{
     name: string;
@@ -26,8 +27,8 @@ interface Interview {
 }
 
 interface CreateFeedbackParams {
-  interviewId: string;
-  userId: string;
+  interviewId?: string;
+  userId?: string;
   transcript: { role: string; content: string }[];
   feedbackId?: string;
 }
@@ -72,15 +73,12 @@ interface GetLatestInterviewsParams {
 }
 
 interface SignInParams {
-  email: string;
   idToken: string;
 }
 
 interface SignUpParams {
-  uid: string;
+  idToken: string;
   name: string;
-  email: string;
-  password: string;
 }
 
 type FormType = "sign-in" | "sign-up";
