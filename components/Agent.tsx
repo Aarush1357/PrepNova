@@ -310,23 +310,35 @@ const Agent = ({
   }, [generateDetailedFeedback, type, userId, messages, interviewId, feedbackId]);
 
   // Handle call controls
+  const [callError, setCallError] = useState<string | null>(null);
+
   const handleCall = async () => {
+    setCallError(null);
     setCallStatus(CallStatus.CONNECTING);
 
-    if (type === "generate") {
-      await vapi.start(interviewGenerator(window.location.origin), {
-        variableValues: {
-          username: userName,
-          userid: userId ?? "",
-        },
-      });
-    } else if (questions) {
-      const formattedQuestions = questions.map((q) => `- ${q}`).join("\n");
-      await vapi.start(interviewer, {
-        variableValues: {
-          questions: formattedQuestions,
-        },
-      });
+    try {
+      if (type === "generate") {
+        await vapi.start(interviewGenerator(window.location.origin), {
+          variableValues: {
+            username: userName,
+            userid: userId ?? "",
+          },
+        });
+      } else if (questions) {
+        const formattedQuestions = questions.map((q) => `- ${q}`).join("\n");
+        await vapi.start(interviewer, {
+          variableValues: {
+            questions: formattedQuestions,
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Failed to start voice call:", error);
+      setCallStatus(CallStatus.INACTIVE);
+      const message =
+        error instanceof Error ? error.message : "Could not start the voice call.";
+      setCallError(message);
+      toast.error("Could not start the voice call. Please try again.");
     }
   };
 
@@ -392,7 +404,12 @@ const Agent = ({
 
     const onSpeechStart = () => setIsSpeaking(true);
     const onSpeechEnd = () => setIsSpeaking(false);
-    const onError = (error: Error) => console.error("Error:", error);
+    const onError = (error: Error) => {
+      console.error("Error:", error);
+      setCallStatus(CallStatus.INACTIVE);
+      setCallError(error?.message ?? "The voice call hit an error.");
+      toast.error("The voice call hit an error. Please try again.");
+    };
 
     vapi.on("call-start", onCallStart);
     vapi.on("call-end", onCallEnd);
@@ -558,6 +575,12 @@ const Agent = ({
         </div>
       )}
 
+      {callError && (
+        <p className="mx-auto mt-4 max-w-2xl rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-center text-sm text-red-100">
+          {callError}
+        </p>
+      )}
+
       {/* Call Controls */}
       <div className="w-full flex justify-center mt-4">
         {callStatus !== CallStatus.ACTIVE ? (
@@ -567,8 +590,9 @@ const Agent = ({
               callStatus === CallStatus.CONNECTING && "animate-pulse"
             )}
             onClick={handleCall}
+            disabled={callStatus === CallStatus.CONNECTING}
           >
-            Start
+            {callStatus === CallStatus.CONNECTING ? "Connecting…" : "Start"}
           </button>
         ) : (
           <button className="btn-disconnect" onClick={handleDisconnect}>
