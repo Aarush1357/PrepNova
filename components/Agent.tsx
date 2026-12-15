@@ -324,6 +324,7 @@ const Agent = ({
             userid: userId ?? "",
           },
         });
+        setCallStatus(CallStatus.ACTIVE);
       } else if (questions) {
         const formattedQuestions = questions.map((q) => `- ${q}`).join("\n");
         await vapi.start(interviewer, {
@@ -331,6 +332,7 @@ const Agent = ({
             questions: formattedQuestions,
           },
         });
+        setCallStatus(CallStatus.ACTIVE);
       }
     } catch (error) {
       console.error("Failed to start voice call:", error);
