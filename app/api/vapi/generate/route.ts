@@ -12,6 +12,27 @@ const google = createGoogleGenerativeAI({
 // 2. Select model
 const model = google("gemini-3.5-flash-lite");
 
+// In-memory cache for generated question sets. Common combinations
+// (e.g. Frontend Developer / entry / React) repeat often, and a cache
+// hit returns in milliseconds instead of a multi-second model call.
+// Per-instance only; entries expire after 1 hour.
+type CacheEntry = { questions: string[]; expiresAt: number };
+const questionCache = new Map<string, CacheEntry>();
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 200;
+
+function cacheKey(parts: {
+  type: string;
+  role: string;
+  level: string;
+  techstack: string;
+  amount: number;
+}) {
+  return [parts.type, parts.role, parts.level, parts.techstack, parts.amount]
+    .map((value) => String(value).trim().toLowerCase())
+    .join("|");
+}
+
 /**
  * Called by the Vapi interview-generator assistant (defined in
  * constants/index.ts) when a user generates an interview by voice.
@@ -20,27 +41,45 @@ const model = google("gemini-3.5-flash-lite");
  * generated interview be saved to Firestore under that user.
  */
 export async function POST(request: Request) {
+  const startedAt = Date.now();
   const body = await request.json();
   const { type, role, level, techstack, amount } = body;
   const userId: string | undefined = body.userid ?? body.userId;
+  const questionCount = Math.min(Math.max(Number(amount) || 3, 1), 10);
 
   try {
-    const { text: questions } = await generateText({
-      model,
-      prompt: `Prepare questions for a job interview.
-        The job role is ${role}.
-        The job experience level is ${level}.
-        The tech stack used in the job is: ${techstack}.
-        The focus between behavioural and technical questions should lean towards: ${type}.
-        The amount of questions required is: ${amount}.
-        Please return only the questions, without any additional text.
-        The questions are going to be read by a voice assistant so do not use "/" or "*" or any other special characters which might break the voice assistant.
-        Return the questions formatted like this:
-        ["Question 1", "Question 2", "Question 3"]
+    const key = cacheKey({ type, role, level, techstack, amount: questionCount });
+    const cached = questionCache.get(key);
+    let questions: string[];
+    let cacheHit = false;
 
-        Thank you! <3
-    `,
-    });
+    if (cached && cached.expiresAt > Date.now()) {
+      questions = cached.questions;
+      cacheHit = true;
+    } else {
+      const { text } = await generateText({
+        model,
+        // Cap output so the model stops after the questions instead
+        // of generating extra text. ~120 tokens per question is ample.
+        maxOutputTokens: questionCount * 120,
+        prompt: `Prepare ${questionCount} job interview questions.
+Role: ${role}. Experience level: ${level}. Tech stack: ${techstack}.
+Focus: ${type} (lean towards this over the other type).
+Return only a JSON array of question strings, no other text.
+Questions will be read by a voice assistant: no "/" or "*" or special characters.
+Format: ["Question 1", "Question 2", "Question 3"]`,
+      });
+      questions = JSON.parse(text);
+
+      if (questionCache.size >= CACHE_MAX_ENTRIES) {
+        const oldestKey = questionCache.keys().next().value;
+        if (oldestKey) questionCache.delete(oldestKey);
+      }
+      questionCache.set(key, {
+        questions,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+      });
+    }
 
     const interview = {
       role,
@@ -50,11 +89,17 @@ export async function POST(request: Request) {
         .split(",")
         .map((item: string) => item.trim())
         .filter(Boolean),
-      questions: JSON.parse(questions),
+      questions,
       userId: userId ?? "",
       finalized: true,
       coverImage: getRandomInterviewCover(),
       createdAt: new Date().toISOString(),
+    };
+
+    const generationMs = Date.now() - startedAt;
+    const timingHeaders = {
+      "Server-Timing": `generate;dur=${generationMs}`,
+      "X-Cache": cacheHit ? "HIT" : "MISS",
     };
 
     const db = getAdminDb();
@@ -62,7 +107,7 @@ export async function POST(request: Request) {
       const doc = await db.collection("interviews").add(interview);
       return Response.json(
         { success: true, interview: { id: doc.id, ...interview } },
-        { status: 200 }
+        { status: 200, headers: timingHeaders }
       );
     }
 
@@ -70,7 +115,7 @@ export async function POST(request: Request) {
     // generated interview so the voice flow can continue, unsaved.
     return Response.json(
       { success: true, saved: false, interview },
-      { status: 200 }
+      { status: 200, headers: timingHeaders }
     );
   } catch (error) {
     console.error("Error:", error);
