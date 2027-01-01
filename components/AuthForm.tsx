@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
   updateProfile,
+  type User,
 } from "firebase/auth";
 import { toast } from "sonner";
 
@@ -33,6 +38,15 @@ function friendlyError(error: unknown): string {
       return "Please enter a valid email address.";
     case "auth/too-many-requests":
       return "Too many attempts. Please try again later.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Google sign-in was cancelled.";
+    case "auth/popup-blocked":
+      return "Your browser blocked the Google popup. Allow popups and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorised for sign-in yet.";
+    case "auth/operation-not-allowed":
+      return "This sign-in method is not enabled yet.";
     default:
       return "Something went wrong. Please try again.";
   }
@@ -52,49 +66,71 @@ export default function AuthForm({ type }: { type: FormType }) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-
-    if (!auth) {
-      toast.error(
-        "Authentication is not configured yet. Add the Firebase environment variables (see .env.example)."
-      );
-      return;
-    }
-
+    if (!auth || submitting) return;
     setSubmitting(true);
+    let createdUser: User | null = null;
     try {
       if (isSignUp) {
-        const credential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-        if (name.trim()) {
-          await updateProfile(credential.user, { displayName: name.trim() });
-        }
-        const idToken = await credential.user.getIdToken();
-        const result = await signUp({ idToken, name });
+        const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        createdUser = credential.user;
+        if (name.trim()) await updateProfile(createdUser, { displayName: name.trim() });
+        const result = await signUp({ idToken: await createdUser.getIdToken(), name: name.trim() });
         if (!result.success) throw new Error(result.message);
         toast.success("Account created. Welcome to PrepNova!");
       } else {
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-        const idToken = await credential.user.getIdToken();
-        const result = await signIn({ idToken });
-        if (!result.success) throw new Error(result.message);
+        const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+        const result = await signIn({ idToken: await credential.user.getIdToken() });
+        if (!result.success) {
+          await signOut(auth).catch(() => undefined);
+          throw new Error(result.message);
+        }
         toast.success("Welcome back!");
       }
-
       router.push("/home");
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error && error.message && !("code" in error)
-          ? error.message
-          : friendlyError(error)
-      );
+      if (createdUser) await createdUser.delete().catch(() => undefined);
+      toast.error(error instanceof Error && error.message && !("code" in error) ? error.message : friendlyError(error));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle() {
+    if (!auth || submitting) return;
+    setSubmitting(true);
+    try {
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      const result = await signUp({
+        idToken: await credential.user.getIdToken(),
+        name: credential.user.displayName ?? "",
+      });
+      if (!result.success) {
+        await signOut(auth).catch(() => undefined);
+        throw new Error(result.message);
+      }
+      toast.success("Welcome to PrepNova!");
+      router.push("/home");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error && error.message && !("code" in error) ? error.message : friendlyError(error));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    if (!auth || submitting) return;
+    if (!email.trim()) {
+      toast.error("Enter your email above first, then tap Forgot password.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      toast.success("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      toast.error(friendlyError(error));
     } finally {
       setSubmitting(false);
     }
@@ -113,12 +149,18 @@ export default function AuthForm({ type }: { type: FormType }) {
 
       {!isFirebaseClientConfigured && (
         <p className="mt-4 rounded-md border border-yellow-500/40 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-200">
-          Sign-in is not available yet. You can still explore PrepNova
-          and practice as a guest.
+          Account sign-in is being set up. You can still{" "}
+          <Link href="/home" className="font-semibold underline">practice as a guest</Link>.
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <Button type="button" disabled={submitting || !isFirebaseClientConfigured} onClick={handleGoogle} className="mt-6 w-full justify-center border border-border bg-background text-foreground hover:bg-muted">
+        Continue with Google
+      </Button>
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />or use email<span className="h-px flex-1 bg-border" />
+      </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {isSignUp && (
           <label className="flex flex-col gap-1 text-sm">
             Name
@@ -161,7 +203,12 @@ export default function AuthForm({ type }: { type: FormType }) {
           />
         </label>
 
-        <Button type="submit" disabled={submitting} className="btn-primary w-full justify-center">
+        {!isSignUp && (
+          <button type="button" onClick={handleForgotPassword} disabled={submitting || !isFirebaseClientConfigured} className="self-end text-sm font-medium text-primary-200 disabled:opacity-50">
+            Forgot password?
+          </button>
+        )}
+        <Button type="submit" disabled={submitting || !isFirebaseClientConfigured} className="btn-primary w-full justify-center">
           {submitting
             ? "Please wait…"
             : isSignUp

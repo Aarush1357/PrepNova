@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const NAV_LINKS = ["Features", "How It Works", "Testimonials", "Pricing"];
+const NAV_LINKS = ["Features", "How It Works", "Practice Modes"];
 
 const FEATURES = [
   {
@@ -78,144 +78,30 @@ const STEPS = [
   {
     num: "04",
     title: "Ace the Real One",
-    desc: "Walk in confident. Our prep data shows 94% of users report improved performance after 2 weeks.",
+    desc: "Walk in confident. Review your feedback, fix the weak spots, and repeat until the answers feel natural.",
     icon: "🏆",
   },
 ];
 
-const TESTIMONIALS = [
-  {
-    name: "Arjun Mehta",
-    role: "Placed at Google SWE",
-    avatar: "AM",
-    color: "#6C63FF",
-    rating: 5,
-    text: "PrepNOVA's mock interviews are scarily close to the real thing. The AI feedback after each round helped me fix my communication within days. Got my Google offer after 3 weeks of consistent prep.",
-  },
-  {
-    name: "Sneha Rao",
-    role: "TCS NQT Cleared",
-    avatar: "SR",
-    color: "#43D9AD",
-    rating: 5,
-    text: "The aptitude section is a goldmine. I used to struggle with number series and data interpretation. After 10 days of practice on PrepNOVA, I cleared TCS NQT in my first attempt.",
-  },
-  {
-    name: "Rohan Kapoor",
-    role: "Amazon SDE-2",
-    avatar: "RK",
-    color: "#FF6584",
-    rating: 5,
-    text: "The system design mock rounds are exceptional. It asks follow-up questions just like a real interviewer. PrepNOVA is the reason I cleared all 6 Amazon rounds without a single hiccup.",
-  },
-  {
-    name: "Priya Nair",
-    role: "Infosys InfyTQ",
-    avatar: "PN",
-    color: "#F59E0B",
-    rating: 4,
-    text: "I was terrible at logical reasoning. PrepNOVA broke every concept down with examples, then tested me progressively. Ended up scoring 92 percentile. Absolutely recommend to every fresher.",
-  },
-  {
-    name: "Dev Sharma",
-    role: "Microsoft FTE",
-    avatar: "DS",
-    color: "#3B82F6",
-    rating: 5,
-    text: "The personalized roadmap feature is brilliant. It knew exactly which topics to prioritize given my timeline. I had only 3 weeks and PrepNOVA made every hour count. Cleared Microsoft in one shot.",
-  },
-  {
-    name: "Ananya Singh",
-    role: "Wipro WILP",
-    avatar: "AS",
-    color: "#EC4899",
-    rating: 4,
-    text: "Previous year papers with detailed solutions saved me so much time. I didn't need to search 10 different websites. Everything was in one place and the explanations were crystal clear.",
-  },
-];
-
 const STATS = [
-  { value: "50K+", label: "Students Placed" },
-  { value: "2000+", label: "Practice Questions" },
-  { value: "94%", label: "Success Rate" },
-  { value: "200+", label: "Companies Covered" },
+  { value: "AI", label: "Mock Interviews" },
+  { value: "Voice", label: "Spoken Practice" },
+  { value: "Code", label: "Technical Rounds" },
+  { value: "Guest", label: "No Account Needed" },
 ];
 
-const PRICING = [
-  {
-    name: "Starter",
-    price: "Free",
-    period: "",
-    color: "#6C63FF",
-    features: ["100 aptitude questions", "3 mock interviews/month", "Basic analytics", "Community access"],
-    cta: "Get Started Free",
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "₹499",
-    period: "/month",
-    color: "#43D9AD",
-    features: ["Unlimited questions", "Unlimited mock interviews", "AI feedback & analysis", "Company-wise prep", "Personalized roadmap", "Priority support"],
-    cta: "Start Pro Trial",
-    highlight: true,
-  },
-  {
-    name: "Team",
-    price: "₹999",
-    period: "/month",
-    color: "#FF6584",
-    features: ["Everything in Pro", "Up to 5 members", "Team analytics dashboard", "Campus placement drive prep", "Dedicated mentor sessions"],
-    cta: "Contact Us",
-    highlight: false,
-  },
+const PRACTICE_MODES = [
+  { title: "Voice mock interview", desc: "Answer out loud and get structured feedback on clarity, depth, and communication.", color: "#6C63FF" },
+  { title: "Technical practice", desc: "Work through coding and CS questions with a built-in editor and explanations.", color: "#43D9AD" },
+  { title: "Aptitude & reasoning", desc: "Practice the screening-round patterns companies use before technical interviews.", color: "#FF6584" },
 ];
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div style={{ display: "flex", gap: 2 }}>
-      {[1, 2, 3, 4, 5].map((s) => (
-        <span key={s} style={{ color: s <= rating ? "#F59E0B" : "#333", fontSize: 14 }}>★</span>
-      ))}
-    </div>
-  );
-}
-
-function AnimatedCounter({ target }: { target: string; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !started.current) {
-        started.current = true;
-        const num = parseInt(target.replace(/\D/g, ""));
-        let current = 0;
-        const step = Math.ceil(num / 60);
-        const timer = setInterval(() => {
-          current = Math.min(current + step, num);
-          setCount(current);
-          if (current >= num) clearInterval(timer);
-        }, 25);
-      }
-    });
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target]);
-
-  const display = target.includes("K") ? `${count}K+` :
-    target.includes("%") ? `${count}%` : `${count}+`;
-
-  return <span ref={ref}>{display}</span>;
-}
 
 export default function PrepNOVA() {
   const router = useRouter();
   const [activeNav, setActiveNav] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const [hoveredTest, setHoveredTest] = useState<number | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -787,7 +673,7 @@ export default function PrepNOVA() {
           {STATS.map((s) => (
             <div key={s.label} style={styles.statItem}>
               <div style={styles.statValue}>
-                <AnimatedCounter target={s.value} />
+                {s.value}
               </div>
               <div style={styles.statLabel}>{s.label}</div>
             </div>
@@ -824,7 +710,7 @@ export default function PrepNOVA() {
           <h2 style={styles.sectionTitle}>
             How PrepNOVA <span style={styles.heroGrad}>Works</span>
           </h2>
-          <p style={styles.sectionSub}>From signup to job offer — a clear, guided journey to interview success.</p>
+          <p style={styles.sectionSub}>A clear practice loop: choose a role, answer, review feedback, and improve.</p>
           <div style={styles.stepsGrid}>
             {STEPS.map((s, i) => (
               <div key={s.num} style={styles.stepCard}>
@@ -850,62 +736,19 @@ export default function PrepNOVA() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section id="testimonials" style={styles.section}>
-        <span style={styles.sectionTag}>Success Stories</span>
-        <h2 style={styles.sectionTitle}>Students Who <span style={styles.heroGrad}>Made It</span></h2>
-        <p style={styles.sectionSub}>Real reviews from students who cracked their interviews using PrepNOVA.</p>
+      {/* PRACTICE MODES */}
+      <section id="practice-modes" style={styles.section}>
+        <span style={styles.sectionTag}>Practice Modes</span>
+        <h2 style={styles.sectionTitle}>Practice the <span style={styles.heroGrad}>Real Rounds</span></h2>
+        <p style={styles.sectionSub}>PrepNova is an early product built for honest, repeatable interview practice — no inflated claims, just tools you can try right now.</p>
         <div style={styles.testGrid}>
-          {TESTIMONIALS.map((t, i) => (
-            <div
-              key={t.name}
-              style={styles.testCard(hoveredTest === i)}
-              onMouseEnter={() => setHoveredTest(i)}
-              onMouseLeave={() => setHoveredTest(null)}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
-                <div style={styles.testTop}>
-                  <div style={styles.avatar(t.color)}>{t.avatar}</div>
-                  <div>
-                    <div style={styles.testName}>{t.name}</div>
-                    <div style={styles.testRole}>{t.role}</div>
-                  </div>
-                </div>
-                <StarRating rating={t.rating} />
-              </div>
-              <p style={styles.testText}>&quot;{t.text}&quot;</p>
+          {PRACTICE_MODES.map((m) => (
+            <div key={m.title} style={styles.testCard(false)}>
+              <div style={{ ...styles.avatar(m.color), marginBottom: 16 }}>PN</div>
+              <div style={styles.testName}>{m.title}</div>
+              <p style={{ ...styles.testText, marginTop: 10 }}>{m.desc}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section id="pricing" style={{ ...styles.howSection }}>
-        <div style={styles.howInner}>
-          <span style={styles.sectionTag}>Pricing</span>
-          <h2 style={styles.sectionTitle}>Simple, <span style={styles.heroGrad}>Transparent</span> Pricing</h2>
-          <p style={styles.sectionSub}>No hidden charges. Start free, upgrade when you&apos;re ready.</p>
-          <div style={styles.pricGrid}>
-            {PRICING.map((p) => (
-              <div key={p.name} style={styles.pricCard(p.highlight, p.color)}>
-                {p.highlight && <div style={styles.pricBadge}>Most Popular</div>}
-                <div style={styles.pricName}>{p.name}</div>
-                <div style={styles.pricPrice}>
-                  {p.price}
-                  <span style={styles.pricPer}>{p.period}</span>
-                </div>
-                <ul style={styles.pricFeatures}>
-                  {p.features.map((f) => (
-                    <li key={f} style={styles.pricFeat}>
-                      <span style={styles.pricCheck(p.color)}>✓</span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button style={styles.pricBtn(p.highlight, p.color)} onClick={() => router.push("/sign-up")}>{p.cta}</button>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -919,7 +762,7 @@ export default function PrepNOVA() {
               Ready to <span style={styles.heroGrad}>Crack It?</span>
             </h2>
             <p style={{ ...styles.sectionSub, textAlign: "center", margin: "0 auto 36px" }}>
-              Join 50,000+ students who trusted PrepNOVA to get them interview-ready. Your dream job is one prep session away.
+              Start as a guest, or create an account to save your interviews and feedback.
             </p>
             <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
               <button style={{ ...styles.btnPrimary, fontSize: 16, padding: "16px 40px" }} onClick={() => router.push("/home")}>
